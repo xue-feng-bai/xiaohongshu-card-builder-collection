@@ -1,0 +1,10 @@
+{
+  "name": "xhs-card-modular-local",
+  "private": true,
+  "description": "Modular local-only version of the Xiaohongshu card HTML page.",
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "jszip": "^3.10.1",
+    "marked": "^17.0.6"
+  }
+}

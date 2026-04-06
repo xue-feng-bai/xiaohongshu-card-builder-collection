@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atelier Card V4 | Markdown 转小红书卡片</title>
+    <meta
+      name="description"
+      content="基于 Stitch 视觉稿重构的 Markdown 转小红书卡片工具，支持模板联动、自动分页与本地导出。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <strong>Atelier Card V4</strong>
+            <span>本地创作工作台</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-btn" id="sampleBtn" type="button">填充示例</button>
+          <button class="topbar-btn topbar-btn-muted" id="clearBtn" type="button">清空文本</button>
+          <button class="topbar-btn topbar-btn-primary" id="exportBtn" type="button" disabled>
+            导出图片
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-scroll">
+            <section class="control-section">
+              <div class="section-eyebrow">风格模板</div>
+              <select id="templateBundleSelect" class="visually-hidden" aria-hidden="true" tabindex="-1">
+                <option value="big-impact">大字冲击</option>
+                <option value="magazine-air">杂志留白</option>
+                <option value="film-mood">电影氛围</option>
+                <option value="collage-journal">拼贴手账</option>
+                <option value="neo-chinese">新中式雅致</option>
+                <option value="custom">自定义混搭</option>
+              </select>
+              <div class="template-grid">
+                <button class="template-card" data-template-card="big-impact" type="button">
+                  <span class="template-card-icon">Tt</span>
+                  <span class="template-card-label">大字冲击</span>
+                </button>
+                <button class="template-card" data-template-card="magazine-air" type="button">
+                  <span class="template-card-icon">册</span>
+                  <span class="template-card-label">杂志留白</span>
+                </button>
+                <button class="template-card" data-template-card="film-mood" type="button">
+                  <span class="template-card-icon">影</span>
+                  <span class="template-card-label">电影氛围</span>
+                </button>
+                <button class="template-card" data-template-card="collage-journal" type="button">
+                  <span class="template-card-icon">拼</span>
+                  <span class="template-card-label">拼贴手账</span>
+                </button>
+                <button class="template-card" data-template-card="neo-chinese" type="button">
+                  <span class="template-card-icon">雅</span>
+                  <span class="template-card-label">新中式雅致</span>
+                </button>
+                <button class="template-card" data-template-card="custom" type="button">
+                  <span class="template-card-icon">Mix</span>
+                  <span class="template-card-label">自定义混搭</span>
+                </button>
+              </div>
+              <div class="template-summary-card">
+                <div class="summary-topline">
+                  <strong data-template-bundle-label>大字冲击</strong>
+                  <span>当前启用</span>
+                </div>
+                <p data-template-bundle-summary>
+                  适合做高点击封面，大标题、强对比、第一页更有抓力。
+                </p>
+              </div>
+            </section>
+
+            <section class="control-section">
+              <div class="section-eyebrow">画布设置</div>
+              <div class="field-stack">
+                <label class="field-label" for="pagePresetSelect">预览尺寸</label>
+                <select id="pagePresetSelect" class="select-input">
+                  <option value="xhs-standard">小红书标准 390 × 520</option>
+                  <option value="compact">紧凑 360 × 480</option>
+                  <option value="poster">海报 420 × 560</option>
+                  <option value="square">方形 400 × 400</option>
+                  <option value="tall">长图 420 × 630</option>
+                </select>
+                <div class="spec-row">
+                  <span class="spec-chip">画布 <strong data-page-spec>390 × 520</strong></span>
+                  <span class="spec-chip">内容区 <strong data-content-spec>326 × 440</strong></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="control-section">
+              <div class="section-eyebrow">文字排版</div>
+              <div class="field-stack">
+                <label class="field-label" for="fontFamilySelect">内容字体</label>
+                <select id="fontFamilySelect" class="select-input">
+                  <option value="sans">清爽黑体</option>
+                  <option value="mix">黑体正文 + 宋体标题</option>
+                  <option value="serif">杂志宋体</option>
+                  <option value="yahei">微软雅黑</option>
+                  <option value="kaiti">楷体风格</option>
+                </select>
+                <div class="compact-note">当前字体：<strong data-font-label>清爽黑体</strong></div>
+              </div>
+              <div class="range-field">
+                <div class="range-topline">
+                  <span>字号大小</span>
+                  <strong id="fontSizeValue">16px</strong>
+                </div>
+                <input id="fontSizeRange" type="range" min="12" max="24" step="1" value="16" />
+              </div>
+              <div class="range-field">
+                <div class="range-topline">
+                  <span>行间距</span>
+                  <strong id="lineHeightValue">1.8</strong>
+                </div>
+                <input id="lineHeightRange" type="range" min="1.2" max="2.4" step="0.1" value="1.8" />
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="headingStyleSelect">标题样式</label>
+                <select id="headingStyleSelect" class="select-input">
+                  <option value="soft-mark">柔光底纹</option>
+                  <option value="underline">强调下划线</option>
+                  <option value="ribbon">左侧色带</option>
+                  <option value="outline">描边标题</option>
+                  <option value="none">无高亮</option>
+                </select>
+                <div class="compact-note">当前样式：<strong data-heading-style-label>柔光底纹</strong></div>
+              </div>
+            </section>
+
+            <section class="control-section">
+              <div class="section-eyebrow">配色与质感</div>
+              <div class="field-stack">
+                <label class="field-label" for="themeColorSelect">主题配色</label>
+                <select id="themeColorSelect" class="select-input">
+                  <option value="warm-coral">暖杏红</option>
+                  <option value="forest-ink">森林墨绿</option>
+                  <option value="ocean-blue">海盐蓝</option>
+                  <option value="plum-night">梅子夜色</option>
+                  <option value="mono-paper">黑白纸感</option>
+                  <option value="film-noir">胶片夜幕</option>
+                  <option value="jade-ink">玉墨新中式</option>
+                </select>
+                <div class="compact-note">当前配色：<strong data-theme-label>暖杏红</strong></div>
+              </div>
+              <div class="field-stack">
+                <label class="field-label" for="backgroundStyleSelect">背景样式</label>
+                <select id="backgroundStyleSelect" class="select-input">
+                  <option value="soft-glow">柔和光斑</option>
+                  <option value="paper-grain">纸张浅纹</option>
+                  <option value="notebook-grid">方格纸</option>
+                  <option value="newspaper-layout">报纸版式</option>
+                  <option value="sunset-sheet">日落暖纸</option>
+                  <option value="mint-fog">薄荷雾面</option>
+                  <option value="midnight-board">冷灰展板</option>
+                  <option value="cinema-haze">电影雾幕</option>
+                  <option value="scrapbook-paper">手账拼贴纸</option>
+                  <option value="rice-paper">宣纸雅纹</option>
+                </select>
+                <div class="compact-note">当前背景：<strong data-background-label>柔和光斑</strong></div>
+              </div>
+              <div class="range-field">
+                <div class="range-topline">
+                  <span>背景细节强度</span>
+                  <strong id="detailStrengthValue">100%</strong>
+                </div>
+                <input id="detailStrengthRange" type="range" min="40" max="160" step="5" value="100" />
+              </div>
+            </section>
+
+            <section class="control-section">
+              <div class="section-eyebrow">封面与导出</div>
+              <div class="field-stack">
+                <label class="field-label" for="coverStyleSelect">第一页模板</label>
+                <select id="coverStyleSelect" class="select-input">
+                  <option value="minimal">极简封面</option>
+                  <option value="poster">海报封面</option>
+                  <option value="centered">居中封面</option>
+                  <option value="plain">普通首页</option>
+                </select>
+                <div class="compact-note">当前封面：<strong data-cover-style-label>极简封面</strong></div>
+              </div>
+              <div class="action-stack">
+                <button class="action-btn" id="exportZipBtn" type="button" disabled>导出 ZIP</button>
+                <button class="action-btn" id="exportFolderBtn" type="button" disabled>保存到文件夹</button>
+              </div>
+            </section>
+
+            <section class="control-section compact-footer-note">
+              <p>支持自动分页；手动分页请使用 `&lt;!-- pagebreak --&gt;`、单独写 `\f`，或连续空两行。</p>
+            </section>
+          </div>
+        </aside>
+
+        <section class="editor-column">
+          <header class="workspace-header">
+            <div class="workspace-title">
+              <span class="workspace-eyebrow">Markdown 内容区</span>
+              <h2>编辑内容</h2>
+            </div>
+            <div class="workspace-status">实时分页预览中</div>
+          </header>
+          <div class="editor-frame">
+            <div class="editor-line-numbers" id="editorLineNumbers" aria-hidden="true"></div>
+            <textarea
+              id="editor"
+              spellcheck="false"
+              placeholder="在这里输入 Markdown。支持标题、段落、列表、引用、代码块和表格。"
+            ></textarea>
+          </div>
+          <footer class="editor-footer-strip">
+            <span>支持自动分页、`&lt;!-- pagebreak --&gt;`、`\f`、连续空两行分页。</span>
+          </footer>
+        </section>
+
+        <section class="preview-column">
+          <header class="workspace-header preview-header">
+            <div class="workspace-title">
+              <span class="workspace-eyebrow">Rendered Cards</span>
+              <h2>小红书预览</h2>
+            </div>
+            <div class="preview-toolbar">
+              <span class="preview-stat">总页数 <strong id="pageCount">0</strong></span>
+              <span class="preview-stat">超长页 <strong id="overflowCount">0</strong></span>
+            </div>
+          </header>
+          <div class="preview-topbar">
+            <div class="preview-specs">
+              <span class="preview-spec">画布 <strong data-page-spec>390 × 520</strong></span>
+              <span class="preview-spec">内容区 <strong data-content-spec>326 × 440</strong></span>
+            </div>
+            <div class="preview-actions">
+              <button class="preview-action" id="exportZipBtnMirror" type="button" disabled data-export-mirror="zip">
+                导出 ZIP
+              </button>
+              <button
+                class="preview-action"
+                id="exportFolderBtnMirror"
+                type="button"
+                disabled
+                data-export-mirror="folder"
+              >
+                保存到文件夹
+              </button>
+            </div>
+          </div>
+          <div class="preview-scroll">
+            <div class="preview-grid" id="previewGrid">
+              <div class="empty-state">
+                输入 Markdown 后，这里会生成分页好的小红书卡片预览。<br />
+                支持标题、段落、列表、引用、代码块和表格。
+              </div>
+            </div>
+          </div>
+          <footer class="preview-footer">
+            <div class="footer-stats">
+              <span>总页数：<strong id="pageCountFooter">0</strong></span>
+              <span>超长页：<strong id="overflowCountFooter">0</strong></span>
+            </div>
+            <div class="footer-spec">画布：<strong data-page-spec>390 × 520</strong></div>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <div class="measure-stage" id="measureStage" aria-hidden="true">
+      <div class="page-content" id="measureContent"></div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loadingText">正在导出图片...</p>
+      </div>
+    </div>
+
+    <script src="./libs/marked.umd.js"></script>
+    <script src="./libs/html2canvas.min.js"></script>
+    <script src="./libs/jszip.min.js"></script>
+    <script src="./js/presets.js"></script>
+    <script src="./js/pagination.js"></script>
+    <script src="./js/export.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>

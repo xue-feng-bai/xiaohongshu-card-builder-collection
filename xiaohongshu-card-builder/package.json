@@ -1,0 +1,14 @@
+{
+  "name": "xiaohongshu-card-builder",
+  "private": true,
+  "type": "module",
+  "description": "Cross-platform runtime adapters for Xiaohongshu card rendering.",
+  "scripts": {
+    "render": "node ./scripts/run_render.mjs",
+    "runtime:report": "node ./scripts/run_render.mjs --runtime-report",
+    "render:sample": "node ./scripts/run_render.mjs --input ./assets/sample-input.md --out ./tmp/sample-output --page-preset xhs-standard --font-family mix --heading-style ribbon --theme-color warm-coral --background-style soft-glow --detail-strength 100 --cover-style minimal"
+  },
+  "dependencies": {
+    "playwright": "^1.59.1"
+  }
+}

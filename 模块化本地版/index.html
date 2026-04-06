@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markdown 转小红书图片生成器</title>
+    <meta
+      name="description"
+      content="纯 HTML 的 Markdown 转小红书图片生成器，支持自动分页、样式调节和一键导出。"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="panel settings-panel" id="settingsPanel">
+        <header class="panel-header">
+          <div class="title-stack">
+            <span class="eyebrow">control panel</span>
+            <h1>功能区</h1>
+            <p>
+              在这里切换规格、字体和排版参数。所有设置都会实时影响中间文本分页和右侧图片预览。
+            </p>
+          </div>
+        </header>
+        <div class="settings-scroll">
+          <section class="section-block">
+            <div class="section-title-mini">快捷操作</div>
+            <div class="toolbar button-stack">
+              <button class="btn btn-secondary" id="sampleBtn" type="button">填充示例内容</button>
+              <button class="btn btn-secondary" id="clearBtn" type="button">清空文本</button>
+              <button class="btn btn-primary" id="exportBtn" type="button" disabled>
+                逐张下载图片
+              </button>
+              <button class="btn btn-secondary" id="exportZipBtn" type="button" disabled>
+                下载 ZIP 压缩包
+              </button>
+              <button class="btn btn-secondary" id="exportFolderBtn" type="button" disabled>
+                保存到文件夹
+              </button>
+            </div>
+            <p class="control-note">页数多时，优先用 ZIP 或保存到文件夹，比浏览器逐张下载更省事。</p>
+          </section>
+
+          <section class="section-block" aria-label="规格设置">
+            <div class="section-title-mini">卡片规格</div>
+            <div class="section-stack">
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>预览尺寸</strong>
+                  <span data-page-spec>390 × 520</span>
+                </div>
+                <select id="pagePresetSelect" class="select-input">
+                  <option value="xhs-standard">小红书标准 390 × 520</option>
+                  <option value="compact">紧凑 360 × 480</option>
+                  <option value="poster">海报 420 × 560</option>
+                  <option value="square">方形 400 × 400</option>
+                  <option value="tall">长图 420 × 630</option>
+                </select>
+                <p class="control-note">切换后会同步更新测量容器、预览卡片和导出尺寸。</p>
+              </article>
+
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>内容区域</strong>
+                  <span data-content-spec>326 × 440</span>
+                </div>
+                <p class="control-note">根据外框尺寸和内边距自动计算，分页上限始终按真实内容区高度判断。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-label="字体与排版">
+            <div class="section-title-mini">字体与排版</div>
+            <div class="section-stack">
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>内容字体</strong>
+                  <span data-font-label>清爽黑体</span>
+                </div>
+                <select id="fontFamilySelect" class="select-input">
+                  <option value="sans">清爽黑体</option>
+                  <option value="mix">黑体正文 + 宋体标题</option>
+                  <option value="serif">杂志宋体</option>
+                  <option value="yahei">微软雅黑</option>
+                  <option value="kaiti">楷体风格</option>
+                </select>
+                <p class="control-note">只影响卡片内容和分页测量，不改变工具界面本身的字体。</p>
+              </article>
+
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>字体大小</strong>
+                  <span id="fontSizeValue">16px</span>
+                </div>
+                <input id="fontSizeRange" type="range" min="12" max="24" step="1" value="16" />
+                <p class="control-note">范围 12px - 24px。修改后会重新分页。</p>
+              </article>
+
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>行间距</strong>
+                  <span id="lineHeightValue">1.8</span>
+                </div>
+                <input
+                  id="lineHeightRange"
+                  type="range"
+                  min="1.2"
+                  max="2.4"
+                  step="0.1"
+                  value="1.8"
+                />
+                <p class="control-note">范围 1.2 - 2.4。使用 CSS 变量驱动排版和测量。</p>
+              </article>
+
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>标题高亮</strong>
+                  <span data-heading-style-label>柔光底纹</span>
+                </div>
+                <select id="headingStyleSelect" class="select-input">
+                  <option value="soft-mark">柔光底纹</option>
+                  <option value="underline">强调下划线</option>
+                  <option value="ribbon">左侧色带</option>
+                  <option value="outline">描边标题</option>
+                  <option value="none">无高亮</option>
+                </select>
+                <p class="control-note">控制 h1-h4 的强调方式，会一起参与分页测量。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-label="配色与背景">
+            <div class="section-title-mini">配色与背景</div>
+            <div class="section-stack">
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>主题配色</strong>
+                  <span data-theme-label>暖杏红</span>
+                </div>
+                <select id="themeColorSelect" class="select-input">
+                  <option value="warm-coral">暖杏红</option>
+                  <option value="forest-ink">森林墨绿</option>
+                  <option value="ocean-blue">海盐蓝</option>
+                  <option value="plum-night">梅子夜色</option>
+                  <option value="mono-paper">黑白纸感</option>
+                </select>
+                <p class="control-note">影响标题、正文强调色、引用块、代码块和表格头部颜色。</p>
+              </article>
+
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>背景样式</strong>
+                  <span data-background-label>柔和光斑</span>
+                </div>
+                <select id="backgroundStyleSelect" class="select-input">
+                  <option value="soft-glow">柔和光斑</option>
+                  <option value="paper-grain">纸张浅纹</option>
+                  <option value="notebook-grid">方格纸</option>
+                  <option value="newspaper-layout">报纸版式</option>
+                  <option value="sunset-sheet">日落暖纸</option>
+                  <option value="mint-fog">薄荷雾面</option>
+                  <option value="midnight-board">冷灰展板</option>
+                </select>
+                <p class="control-note">影响卡片背景渐变、角落氛围光斑和整体观感，不会改变分页高度。</p>
+              </article>
+
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>背景细节强度</strong>
+                  <span id="detailStrengthValue">100%</span>
+                </div>
+                <input
+                  id="detailStrengthRange"
+                  type="range"
+                  min="40"
+                  max="160"
+                  step="5"
+                  value="100"
+                />
+                <p class="control-note">控制光斑、纹理和背景图案的可见度，适合搭配格子纸或报纸版式。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-label="封面样式">
+            <div class="section-title-mini">封面样式</div>
+            <div class="section-stack">
+              <article class="control-card">
+                <div class="control-head">
+                  <strong>第一页模板</strong>
+                  <span data-cover-style-label>极简封面</span>
+                </div>
+                <select id="coverStyleSelect" class="select-input">
+                  <option value="minimal">极简封面</option>
+                  <option value="poster">海报封面</option>
+                  <option value="centered">居中封面</option>
+                  <option value="plain">普通首页</option>
+                </select>
+                <p class="control-note">只影响第一页。样式变化会参与第一页的真实分页测量。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-title-mini">分页说明</div>
+            <article class="info-card">
+              <strong>自动分页</strong>
+              <p>标题、段落、列表、引用、代码块都会先转成真实 DOM，再逐个放进测量页，超出内容高度就自动换页。</p>
+            </article>
+            <article class="info-card">
+              <strong>手动分页</strong>
+              <ul class="hero-list">
+                <li>连续空两行会强制换页</li>
+                <li>支持 `&lt;!-- pagebreak --&gt;`</li>
+                <li>也支持单独写 `\f`</li>
+              </ul>
+            </article>
+          </section>
+        </div>
+      </aside>
+
+      <section class="panel editor-panel" id="editorPanel">
+        <header class="panel-header">
+          <div class="title-stack">
+            <span class="eyebrow">markdown input</span>
+            <h2>文本输入区</h2>
+            <p>把 Markdown 粘贴到这里。中间这栏只负责输入，不再和功能区混在一起。</p>
+          </div>
+        </header>
+
+        <div class="editor-wrap">
+          <textarea
+            id="editor"
+            spellcheck="false"
+            placeholder="在这里输入 Markdown。&#10;&#10;提示：连续空两行、写 &lt;!-- pagebreak --&gt;，或单独输入 \f 都可以强制分页。"
+          ></textarea>
+          <footer class="editor-footer">
+            <p class="helper-line">当前分页策略：真实测量页与真实预览卡片使用同一套 `.page-content` 样式。</p>
+            <p class="helper-line"><strong>代码块开启 `white-space: pre-wrap` 和 `word-break: break-word`</strong></p>
+          </footer>
+        </div>
+      </section>
+
+      <section class="panel preview-panel" id="previewPanel">
+        <header class="panel-header">
+          <div class="title-stack">
+            <span class="eyebrow">live preview</span>
+            <h2>小红书图片预览</h2>
+            <p>右侧只显示最终卡片结果。导出时逐页截图，文件名为 `xhs-page-01.png` 这种格式。</p>
+          </div>
+          <div class="preview-meta">
+            <span class="meta-badge">总页数 <strong id="pageCount">0</strong></span>
+            <span class="meta-badge">超长页 <strong id="overflowCount">0</strong></span>
+            <span class="meta-badge">画布 <strong data-page-spec>390 × 520</strong></span>
+            <span class="meta-badge">内容区 <strong data-content-spec>326 × 440</strong></span>
+          </div>
+        </header>
+
+        <div class="preview-scroll">
+          <div class="preview-grid" id="previewGrid">
+            <div class="empty-state">
+              输入 Markdown 后，这里会生成分页好的小红书卡片预览。<br />
+              支持标题、段落、列表、引用、代码块和表格。
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="measure-stage" id="measureStage" aria-hidden="true">
+      <div class="page-content" id="measureContent"></div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loadingText">正在导出图片...</p>
+      </div>
+    </div>
+
+    <script src="./libs/marked.umd.js"></script>
+    <script src="./libs/html2canvas.min.js"></script>
+    <script src="./libs/jszip.min.js"></script>
+    <script src="./js/presets.js"></script>
+    <script src="./js/pagination.js"></script>
+    <script src="./js/export.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>

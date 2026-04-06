@@ -1,0 +1,11 @@
+.DS_Store
+**/.DS_Store
+**/node_modules/
+**/__pycache__/
+**/tmp/
+**/playwright-report/
+**/test-results/
+**/*.pyc
+**/*.pyo
+**/render-metadata.json
+HANDOFF-*.md
